@@ -1,0 +1,15 @@
+# CDK
+cdk.out/
+*.d.ts
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# OS / editor
+.DS_Store
+.vscode/
+

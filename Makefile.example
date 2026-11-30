@@ -1,0 +1,33 @@
+SHELL=/bin/bash
+
+AWS_ACCOUNT = 
+AWS_RAW_DATA_ACCOUNT = 
+AWS_REGION ?= us-east-1
+CDK_ENV ?= dev.json
+
+## ----------------------------------------------------------------------
+## This is a help comment. The purpose of this Makefile is to process 
+## porbiting-data-processing project.
+## 
+## Help comments are displayed in the order defined within the Makefile
+## All comands are initiated with make (command) if not stated otherwise
+## ----------------------------------------------------------------------
+
+help:	## Show this help.
+	@sed -ne '/@sed/!s/## //p' $(MAKEFILE_LIST)
+
+
+.PHONY: setcdkresource
+setcdkresource:  ## creates project resources - workflows etc. - from cdk scripts; usage: make setcdkresource AWS_ACCOUNT=<aws account id> AWS_RAW_DATA_ACCOUNT=<aws account id where DynamoDb table is created > PROFILE=<aws-cli-profile-for-AWS_ACCOUNT> [AWS_REGION=us-east-1] [CDK_ENV=dev]
+## 	step 1 only: cdk bootstrap + cdk deploy against AWS_ACCOUNT. No IAM roles/policies are added or changed beyond what the stack itself already defines; that is step 2.
+	@if [ -z "$(PROFILE)" ]; then \
+		echo "Usage: make setcdkresource PROFILE=<aws-cli-profile-for-$(AWS_ACCOUNT)> [AWS_REGION=us-east-2] [CDK_ENV=dev]"; \
+		exit 1; \
+	fi
+	@cd iac/cdk && \
+	( [ -d .venv ] || python3 -m venv .venv ) && \
+	. .venv/bin/activate && \
+	pip install -q -r requirements.txt && \
+	cdk bootstrap aws://$(AWS_ACCOUNT)/$(AWS_REGION) --profile $(PROFILE) && \
+	cdk deploy --profile $(PROFILE) --context env=$(CDK_ENV) --context dynamodb=$(AWS_RAW_DATA_ACCOUNT) --require-approval never
+

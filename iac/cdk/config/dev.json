@@ -1,0 +1,7 @@
+{
+  "DynamoDbTableName": "orbiting-data",
+  "S3BucketName": "orbiting-data-for-glue",
+  "GlueDatabaseName": "orbiting-data",
+  "CreateS3Bucket": false,
+  "CreateGlueDatabase": false
+}
